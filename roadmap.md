@@ -1,9 +1,10 @@
 # Pizzaria
-- [ ] Exportação para contador em PDF/CSV, taxas, ponto de equilíbrio e engenharia de cardápio
-- [ ] Frente de caixa com pagamento registrado e preços recalculados no servidor
-- [ ] Motoboys: atribuição de entregas e acerto transacional por período
-- [ ] Fichas técnicas e estoque: entradas, consumo atômico e estorno de cancelamentos
+- [x] Exportação para contador em PDF/CSV, taxas, ponto de equilíbrio e engenharia de cardápio — PDF e cálculos testados
+- [x] Frente de caixa com pagamento registrado e preços recalculados no servidor — implementação concluída, fluxo real aguarda Firebase
+- [x] Motoboys: atribuição de entregas e acerto transacional por período — implementação concluída, fluxo real aguarda Firebase
+- [x] Fichas técnicas e estoque: entradas, consumo atômico e estorno de cancelamentos — testes de consumo e insuficiência aprovados
 - [ ] Verificação autenticada dos novos fluxos — credenciais Firebase ausentes neste ambiente
+- [ ] Publicar regras Firestore fechadas — arquivo pronto; requer acesso ao projeto Firebase do proprietário
 - [x] Finalização FH Foods: identidade, licença, manutenção e validação de bloqueio no servidor — 72h, bloqueio direto e restauração demonstrativa verificados
 - [x] Guia para Claude: pagamentos Mercado Pago, credenciais, domínio/Cloudflare e limitações de produção
 - [x] Conferência da conta da mesa e encerramento explícito verificados; pré-conta pronta, saída física depende de impressora
@@ -17,7 +18,7 @@
 - [x] WhatsApp por botão, clientes/LTV, recuperação e lucro por pizza
 - [x] Operação física: QR por mesa, comanda, chamada de garçom
 - [x] Verificação autenticada da gestão — áreas Operação, Clube e Avaliações verificadas com a conta solicitante
-- [ ] Troca do banco — aguardando escolha do cliente.
+- [x] Código migrado para Firebase/Firestore pelo proprietário — validação no ambiente externo ainda necessária
 - [x] Fila de impressão automática, espera dinâmica, regiões/taxas e agendamento; pedido agendado verificado até acompanhamento
 - [x] Avaliações privadas após entrega implementadas com token próprio e leitura exclusiva da direção
 - [x] Clube opcional, planos e remuneração FH Foods mensal ou percentual por assinante; padrão 5%, negociação exclusiva FH Foods

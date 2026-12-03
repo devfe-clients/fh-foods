@@ -54,7 +54,8 @@ export function financeReport(orders:FinOrder[],expenses:FinExpense[],products:{
   for(const o of cur){if(!Array.isArray(o.items))continue;for(const raw of o.items){const i=raw as Record<string,unknown>;const q=Number(i['quantity']??0),unit=Number(i['unitPrice']??0),c=Number(i['unitCost']??cost.get(String(i['productId']))??0)*q;cmv+=c;const k=String(i['name']??'Item');const r=(prod[k]??={qty:0,revenue:0,margin:0});r.qty+=q;r.revenue+=unit*q;r.margin+=unit*q-c;}}
   const exp=expenses.filter(e=>e.spent_on.startsWith(period));const opex=exp.reduce((n,e)=>n+Number(e.amount),0);
   const byCategory:Record<string,number>={};exp.forEach(e=>{const k=e.category||'Outros';byCategory[k]=(byCategory[k]??0)+Number(e.amount);});
-  const profit=net-cmv-opex;
+  const fees=cur.reduce((n,o)=>n+Number(o.payment_fee??0),0);
+  const profit=net-cmv-opex-fees;
   const weekday=WEEKDAYS.map(name=>({name,total:0,count:0}));const hours=Array.from({length:24},(_,h)=>({hour:h,total:0,count:0}));const days:Record<string,number>={};const channels:Record<string,number>={};
   for(const o of cur){const d=new Date(o.created_at);const t=Number(o.total);const w=weekday[d.getDay()],h=hours[d.getHours()];if(w){w.total+=t;w.count++;}if(h){h.total+=t;h.count++;}const day=o.created_at.slice(0,10);days[day]=(days[day]??0)+t;const ch=o.delivery_method||'outro';channels[ch]=(channels[ch]??0)+t;}
   const months:{month:string;total:number}[]=[];const base=new Date(`${period}-01T12:00:00Z`);for(let i=5;i>=0;i--){const m=new Date(base);m.setUTCMonth(m.getUTCMonth()-i);const key=m.toISOString().slice(0,7);months.push({month:key,total:valid.filter(o=>o.created_at.startsWith(key)).reduce((n,o)=>n+Number(o.total),0)});}
@@ -78,7 +79,7 @@ export function financeReport(orders:FinOrder[],expenses:FinExpense[],products:{
     const low=[...sorted].filter(p=>p.revenue>0).sort((a,b)=>a.margin/a.revenue-b.margin/b.revenue)[0];if(low&&cmv>0)insights.push(`${low.name} tem a menor margem do cardápio.`);
     if(ticket>0)insights.push(`Ticket médio de R$ ${ticket.toFixed(2).replace('.',',')}. Sugira bebida ou borda recheada para aumentá-lo.`);
   }
-  return {gross,discounts,net,cmv,opex,profit,margin:net?profit/net*100:0,ticket,count:cur.length,growth,byCategory,weekday,hours,months,abc,channels,bestDay:dayList[0]??null,worstDay:dayList[dayList.length-1]??null,bestWeekday,peak,bestMonth,insights};
+  return {gross,discounts,net,cmv,opex,fees,profit,margin:net?profit/net*100:0,ticket,count:cur.length,growth,byCategory,weekday,hours,months,abc,channels,bestDay:dayList[0]??null,worstDay:dayList[dayList.length-1]??null,bestWeekday,peak,bestMonth,insights};
 }
 
 export function feeTotals(total:number,percentage:number,fixed:number){const fee=Math.min(total,Math.round((total*percentage/100+fixed)*100)/100);return {fee,net:Math.round((total-fee)*100)/100};}

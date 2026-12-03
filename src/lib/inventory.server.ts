@@ -3,6 +3,12 @@ import { inventoryDemand, assertStock } from './pizza';
 import type { Recipe } from './commerce';
 
 type Line = { productId:string; secondId?:string|null|undefined; drinkId?:string|null|undefined; size:string; quantity:number };
+export async function nextOrderNumber(db:Firestore,tx:Transaction){
+  const ref=db.collection('counters').doc('orders'),seq=await tx.get(ref);
+  if(seq.exists)return Number(seq.data()?.['value']??0)+1;
+  const latest=await tx.get(db.collection('orders').orderBy('number','desc').limit(1));
+  return Number(latest.docs[0]?.data()['number']??0)+1;
+}
 /** All reads happen before writes; consumed quantities are saved on the order for exact reversal. */
 export async function prepareInventory(db:Firestore,tx:Transaction,lines:Line[],demo:boolean){
   if(demo)return {demand:{} as Record<string,number>,missing:[] as string[],costs:lines.map(()=>null),write:()=>{}};

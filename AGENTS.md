@@ -26,3 +26,9 @@
 - License enforcement uses shared server-function middleware plus restrictive database policies, RPC guards and write triggers; billing/auth/legal routes remain available while operations are blocked.
 - Only platform operators can change licenses through an audited atomic RPC; restaurant director roles cannot extend their own subscription or mark invoices paid.
 - The template license starts in explicit demonstration mode, not as a fabricated paid subscription; payment integration must be enabled only after verified provider reconciliation.
+- Commerce functions require a verified director claim and license middleware; accountant exports use server-filtered financial DTOs to avoid exposing finances to staff.
+- Shared catalog pricing lives in catalog.server.ts; order counters, recipe consumption and order insertion share a Firestore transaction to prevent duplicate numbers and negative inventory.
+- Inventory reversals use immutable quantities stored on each order; demonstration orders never consume real inventory.
+- Driver settlements are idempotent per driver/date and create the expense atomically; fee and driver-rate snapshots preserve historical calculations.
+- PDF and CSV exports are browser-generated from authorized server data; they remain managerial reports rather than tax filings or automatic bank reconciliation.
+- Firestore client rules deny direct document access because this instance uses only validated Firebase Admin server functions; deploy the rules separately before enabling real operation.

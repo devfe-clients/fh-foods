@@ -47,14 +47,13 @@ export const placeOrder=createServerFn({method:'POST'}).middleware([licensedOper
 
   const total = Math.round((subtotal - discount + fee) * 100) / 100;
 
-  const {prepareInventory}=await import('./inventory.server');
+  const {prepareInventory,nextOrderNumber}=await import('./inventory.server');
   const orderRef=db.collection('orders').doc();
   const reviewToken=crypto.randomUUID();
   const orderNumber=await db.runTransaction(async tx=>{
     const counter=db.collection('counters').doc('orders');
-    const seq=await tx.get(counter);
+    const number=await nextOrderNumber(db,tx);
     const inventory=await prepareInventory(db,tx,lines,st['demo_mode']??true);
-    const number=Number(seq.data()?.['value']??0)+1;
     tx.set(counter,{value:number});inventory.write();
     tx.create(orderRef,{
       number,customer_name:data.name,phone:data.phone,address:data.method==='entrega'?data.address:'',
