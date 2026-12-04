@@ -3,9 +3,21 @@ import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { checkoutSchema, itemSchema, itemPrice, withinHours, earnedPoints, redeemable, scheduleValid, deliveryFee, clubCreditValue } from './pizza';
 export const getCatalog = createServerFn({ method: 'GET' }).middleware([licensedOperation]).handler(async () => { const {loadCatalog}=await import('./catalog.server'); return loadCatalog(); });
+type StoreSettings = {
+  scheduling_enabled?: boolean;
+  opens_at: string;
+  closes_at: string;
+  demo_mode?: boolean;
+  is_open?: boolean;
+  dine_in_enabled?: boolean;
+  delivery_zones_enabled?: boolean;
+  free_delivery_minimum?: number | string;
+  [key: string]: unknown;
+};
+
 export const placeOrder=createServerFn({method:'POST'}).middleware([licensedOperation]).validator(input=>checkoutSchema.parse(input)).handler(async({data})=>{
  const {loadCatalog,priceLines}=await import('./catalog.server');
- const catalog = await loadCatalog(), st = catalog.settings as Record<string, any>;
+ const catalog = await loadCatalog(), st = catalog.settings as StoreSettings;
  const now=new Date();const time=new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit',hour12:false}).format(now);
  if(data.scheduledAt){if(!st['scheduling_enabled']||data.method==='mesa'||!scheduleValid(data.scheduledAt,st['opens_at'],st['closes_at'],now))throw new Error('Escolha um horário de funcionamento, entre uma hora e sete dias a partir de agora');}
  else if(!st['demo_mode']&&(!st['is_open']||!withinHours(st['opens_at'],st['closes_at'],time)))throw new Error('A loja está fechada para pedidos imediatos. Escolha um agendamento.');
@@ -20,7 +32,8 @@ export const placeOrder=createServerFn({method:'POST'}).middleware([licensedOper
 
   const lines = priceLines(catalog.products, data.items);
   const subtotal = lines.reduce((n, l) => n + l.unitPrice * l.quantity, 0);
-  let discount = 0, fee = 0, zoneName = '', vip = false;
+  let discount = 0, fee = 0, zoneName = '';
+  const vip = false;
 
   // Clube desativado no modo demo simples — ignora useClub
   if (data.coupon) {
@@ -186,9 +199,9 @@ export const getTable = createServerFn({ method: 'GET' }).middleware([licensedOp
         .get(),
     ]);
     const orders = ordersSnap.docs
-      .map(d => ({ id: d.id, ...d.data() } as Record<string, any>))
-      .filter(o => o['status'] !== 'cancelado')
-      .sort((a, b) => a['created_at'] > b['created_at'] ? 1 : -1);
+      .map(d => ({ id: d.id, ...d.data() } as { id: string; status?: string; created_at?: string; number?: number; total?: number; items?: Record<string, unknown>[] }))
+      .filter(o => o.status !== 'cancelado')
+      .sort((a, b) => (String(a.created_at ?? '') > String(b.created_at ?? '') ? 1 : -1));
     return {
       id: data.id,
       label: table['label'],

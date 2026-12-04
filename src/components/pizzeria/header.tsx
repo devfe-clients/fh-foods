@@ -27,6 +27,8 @@ export function Header(){
   return <>
     {order&&!dismissed&&<div className="active-order-banner"><ChefHat size={15}/><span>Seu pedido <strong>#{order.number}</strong> está em andamento</span><Button variant="link" size="sm" asChild className="active-order-link"><Link to="/pedido/$id" params={{id:order.id}} search={{ avaliacao: order.token || undefined }}
 >Acompanhar</Link></Button><button aria-label="Fechar" className="active-order-close" onClick={()=>setDismissed(true)}><X size={13}/></button></div>}
-    <header className="site-header"><Link to="/" className="wordmark">{logo?<img src={logo} alt="" className="brand-logo"/>:<Flame size={25}/>}<span>{name}<span className="wordmark-sub">SABOREIE DO MELHOR</span></span></Link><nav className="desktop-nav"><Link to="/">O cardápio</Link><Link to="/" hash="montador">Meio a meio</Link>{table&&<Link to="/mesa/$id" params={{id:table.id}}>Comanda · {table.label}</Link>}<Link to="/auth">Área da equipe <ArrowUpRight size={13}/></Link></nav><Button variant="outline" asChild className="bag-link"><Link to="/carrinho"><ShoppingBag size={17}/><span>Seu pedido</span><span className="bag-count">{items.reduce((n,i)=>n+i.quantity,0)}</span></Link></Button></header>
+    <header className="site-header"><Link to="/" className="wordmark"><img src={logo||'/logo.PNG'} alt="" className="brand-logo"/><span>{name}<span className="wordmark-sub">SABOREIE DO MELHOR</span></span></Link>
+<nav className="desktop-nav"><Link to="/cardapio">O cardápio</Link><Link to="/cardapio" hash="montador">Meio a meio</Link>
+{table&&<Link to="/mesa/$id" params={{id:table.id}}>Comanda · {table.label}</Link>}<Link to="/auth">Área da equipe <ArrowUpRight size={13}/></Link></nav><Button variant="outline" asChild className="bag-link"><Link to="/carrinho"><ShoppingBag size={17}/><span>Seu pedido</span><span className="bag-count">{items.reduce((n,i)=>n+i.quantity,0)}</span></Link></Button></header>
   </>
 }
