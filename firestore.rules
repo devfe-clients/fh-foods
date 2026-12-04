@@ -1,10 +1,11 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // The app accesses Firestore only through authenticated, validated server functions.
-    // Firebase Admin uses IAM and bypasses these client rules.
-    match /{document=**} {
-      allow read, write: if false;
-    }
+    match /store_settings/{doc} { allow read: if true; }
+    match /store_license/{doc}  { allow read: if true; }
+    match /categories/{doc}     { allow read: if true; }
+    match /products/{doc}       { allow read: if true; }
+    match /orders/{doc}         { allow read, write: if true; }
+    match /{document=**}        { allow read, write: if false; }
   }
 }

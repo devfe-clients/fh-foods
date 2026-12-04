@@ -2,17 +2,18 @@ import {createServerFn} from '@tanstack/react-start';
 import {z} from 'zod';
 import {requireFirebaseAuth} from '@/integrations/firebase/auth-middleware';
 import {licensedOperation} from './license-middleware';
-import {financeConfigSchema,defaultFinanceConfig,ingredientSchema,stockEntrySchema,recipeSchema,driverSchema,posSchema,reportPeriodSchema,paymentMethods,type CommerceOrder,type CommerceExpense,type FinanceData,type OperationsData,type Ingredient,type Recipe,type Driver,type Settlement} from './commerce';
-import {feeTotals,driverBalance} from './pizza';
+import {financeConfigSchema,defaultFinanceConfig,ingredientSchema,stockEntrySchema,recipeSchema,driverSchema,posSchema,reportPeriodSchema,wasteSchema,paymentMethods,type CommerceOrder,type CommerceExpense,type FinanceData,type OperationsData,type Ingredient,type Recipe,type Driver,type Settlement,type WasteRecord,type KitchenStock} from './commerce';
+import {feeTotals,driverBalance,inventoryDemand,wasteImpact,criticalIngredients} from './pizza';
 const protectedMiddleware=[requireFirebaseAuth,licensedOperation] as const;
 function director(c:{isAdmin:boolean}){if(!c.isAdmin)throw new Error('Acesso exclusivo da direção');}
-const docId=z.string().min(1).max(120).regex(/^[^/]+$/);
+function kitchenTeam(c:{isAdmin:boolean;isStaff?:boolean|undefined}){if(!c.isAdmin&&!c.isStaff)throw new Error('Acesso restrito à equipe');}
+function wasteRow(id:string,d:Record<string,unknown>):WasteRecord{return {id,kind:d['kind']==='pizza'?'pizza':'ingrediente',label:String(d['label']??''),quantity:Number(d['quantity']??0),unit:String(d['unit']??''),reason:String(d['reason']??'Outros'),cost:Number(d['cost']??0),created_at:String(d['created_at']??''),is_demo:d['is_demo']===true};}const docId=z.string().min(1).max(120).regex(/^[^/]+$/);
 function orderRow(id:string,d:Record<string,any>):CommerceOrder{return {id,number:Number(d['number']??0),total:Number(d['total']??0),discount:Number(d['discount']??0),created_at:String(d['created_at']??''),status:String(d['status']??''),is_demo:d['is_demo']===true,delivery_method:String(d['delivery_method']??''),customer_name:String(d['customer_name']??''),payment_method:paymentMethods.includes(d['payment_method'])?d['payment_method']:null,payment_status:String(d['payment_status']??'nao_informado'),payment_fee:d['payment_fee']==null?null:Number(d['payment_fee']),settlement_at:d['settlement_at']??null,items:d['items']??[],inventory_missing:d['inventory_missing']??[],driver_id:d['driver_id']??null,driver_daily:Number(d['driver_daily']??0),driver_per_delivery:Number(d['driver_per_delivery']??0),driver_settlement_id:d['driver_settlement_id']??null,driver_collected:Number(d['driver_collected']??0)};}
 export const getFinanceData=createServerFn({method:'GET'}).middleware(protectedMiddleware).validator(i=>reportPeriodSchema.parse(i)).handler(async({data,context}):Promise<FinanceData>=>{
  director(context);const {getDb}=await import('./firebase-admin');const db=getDb();
  const first=new Date(`${data.period}-01T00:00:00Z`);first.setUTCMonth(first.getUTCMonth()-5);const end=new Date(`${data.period}-01T00:00:00Z`);end.setUTCMonth(end.getUTCMonth()+1);
- const [orders,expenses,products,config,settings]=await Promise.all([db.collection('orders').where('created_at','>=',first.toISOString()).where('created_at','<',end.toISOString()).get(),db.collection('expenses').where('spent_on','>=',data.period+'-01').where('spent_on','<',end.toISOString().slice(0,10)).get(),db.collection('products').get(),db.collection('finance_config').doc('main').get(),db.collection('store_settings').doc('main').get()]);
- return {orders:orders.docs.map(d=>orderRow(d.id,d.data())).filter(o=>data.includeDemo||!o.is_demo),expenses:expenses.docs.map(d=>({id:d.id,...d.data()} as CommerceExpense)),products:products.docs.map(d=>({id:d.id,name:String(d.data()['name']??''),price:Number(d.data()['price']??0),cost:Number(d.data()['cost']??0),category:String(d.data()['category']??''),active:d.data()['active']===true})),config:financeConfigSchema.parse(config.data()??defaultFinanceConfig),name:String(settings.data()?.['establishment_name']??'FH Foods')};
+const [orders,expenses,products,config,settings,waste]=await Promise.all([db.collection('orders').where('created_at','>=',first.toISOString()).where('created_at','<',end.toISOString()).get(),db.collection('expenses').where('spent_on','>=',data.period+'-01').where('spent_on','<',end.toISOString().slice(0,10)).get(),db.collection('products').get(),db.collection('finance_config').doc('main').get(),db.collection('store_settings').doc('main').get(),db.collection('waste_logs').where('created_at','>=',`${data.period}-01T00:00:00.000Z`).where('created_at','<',end.toISOString()).get()]);
+ return {orders:orders.docs.map(d=>orderRow(d.id,d.data())).filter(o=>data.includeDemo||!o.is_demo),expenses:expenses.docs.map(d=>({id:d.id,...d.data()} as CommerceExpense)),products:products.docs.map(d=>({id:d.id,name:String(d.data()['name']??''),price:Number(d.data()['price']??0),cost:Number(d.data()['cost']??0),category:String(d.data()['category']??''),active:d.data()['active']===true})),config:financeConfigSchema.parse(config.data()??defaultFinanceConfig),name:String(settings.data()?.['establishment_name']??'FH Foods'),waste:waste.docs.map(d=>wasteRow(d.id,d.data())).filter(w=>data.includeDemo||!w.is_demo)};
 });
 export const saveFinanceConfig=createServerFn({method:'POST'}).middleware(protectedMiddleware).validator(i=>financeConfigSchema.parse(i)).handler(async({data,context})=>{director(context);const {getDb}=await import('./firebase-admin');await getDb().collection('finance_config').doc('main').set(data);return true;});
 export const getOperationsData=createServerFn({method:'GET'}).middleware(protectedMiddleware).handler(async({context}):Promise<OperationsData>=>{
@@ -48,5 +49,40 @@ export const createPosOrder=createServerFn({method:'POST'}).middleware(protected
  if(data.paymentMethod==='dinheiro'&&data.cashReceived<total)throw new Error('Valor recebido insuficiente');const db=getDb(),ref=db.collection('orders').doc(data.requestId),counter=db.collection('counters').doc('orders');return db.runTransaction(async tx=>{
  const prior=await tx.get(ref);if(prior.exists)return {id:ref.id,number:Number(prior.data()?.['number']),total:Number(prior.data()?.['total'])};const number=await nextOrderNumber(db,tx);const [configSnap,settings]=await Promise.all([tx.get(db.collection('finance_config').doc('main')),tx.get(db.collection('store_settings').doc('main'))]);const demo=settings.data()?.['demo_mode']??true;const inventory=await prepareInventory(db,tx,lines,demo);const config=financeConfigSchema.parse(configSnap.data()??defaultFinanceConfig),rule=config.fees[data.paymentMethod];const now=new Date(),settlement=new Date(now);settlement.setUTCDate(settlement.getUTCDate()+rule.days);
  tx.set(counter,{value:number});inventory.write();tx.create(ref,{number,customer_name:data.name,phone:data.phone,address:data.address,delivery_method:data.method,table_id:null,dining_session_id:null,people:1,items:lines.map((l,i)=>({...l,secondId:l.secondId??null,drinkId:l.drinkId??null,unitCost:inventory.costs[i]??Number(catalog.products.find(p=>p.id===l.productId)?.['cost']??0)})),subtotal:total,total,discount:0,delivery_fee:0,is_demo:demo,status:'recebido',created_at:now.toISOString(),status_updated_at:now.toISOString(),scheduled_at:null,review_token:crypto.randomUUID(),source:'balcao',payment_method:data.paymentMethod,payment_status:demo?'demonstracao':'pago',payment_fee:feeTotals(total,rule.percentage,rule.fixed).fee,settlement_at:settlement.toISOString(),cash_received:data.paymentMethod==='dinheiro'?data.cashReceived:0,change:data.paymentMethod==='dinheiro'?Math.round((data.cashReceived-total)*100)/100:0,inventory_consumption:inventory.demand,inventory_missing:inventory.missing,created_by:context.userId});return {id:ref.id,number,total};
+ });
+});
+
+export const getKitchenStock=createServerFn({method:'GET'}).middleware(protectedMiddleware).handler(async({context}):Promise<KitchenStock>=>{
+ kitchenTeam(context);const {getDb}=await import('./firebase-admin');const db=getDb();
+ const [ingredients,products]=await Promise.all([db.collection('ingredients').get(),db.collection('products').get()]);
+ const rows=ingredients.docs.map(d=>({id:d.id,name:String(d.data()['name']??''),unit:String(d.data()['unit']??'un'),stock:Number(d.data()['stock']??0),minimum:Number(d.data()['minimum']??0)})).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
+ // Sem custos: a equipe vê apenas nome, unidade e saldo.
+ return {critical:criticalIngredients(rows),ingredients:rows.map(({id,name,unit})=>({id,name,unit})),products:products.docs.filter(d=>d.data()['active']===true&&d.data()['category']!=='Bebidas').map(d=>({id:d.id,name:String(d.data()['name']??'')})).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'))};
+});
+export const registerWaste=createServerFn({method:'POST'}).middleware(protectedMiddleware).validator(i=>wasteSchema.parse(i)).handler(async({data,context})=>{
+ kitchenTeam(context);const {getDb}=await import('./firebase-admin');const db=getDb();
+ return db.runTransaction(async tx=>{
+  const log=db.collection('waste_logs').doc(data.requestId);
+  const [prior,settings]=await Promise.all([tx.get(log),tx.get(db.collection('store_settings').doc('main'))]);
+  if(prior.exists)return {demo:prior.data()?.['is_demo']===true};
+  const demo=settings.data()?.['demo_mode']!==false;
+  let label='',unit='un',demand:Record<string,number>={};
+  if(data.kind==='ingrediente')demand={[data.ingredientId]:data.quantity};
+  else{
+   const [p,r]=await Promise.all([tx.get(db.collection('products').doc(data.productId)),tx.get(db.collection('recipes').doc(`${data.productId}_${data.size}`))]);
+   if(!p.exists)throw new Error('Produto não encontrado');if(!r.exists)throw new Error('Ficha técnica não cadastrada para este tamanho');
+   const need=inventoryDemand([{productId:data.productId,size:data.size,quantity:data.quantity}],[{productId:data.productId,size:data.size,ingredients:r.data()?.['ingredients']??[]}]);
+   if(need.missing.length)throw new Error('Ficha técnica incompleta');
+   demand=need.demand;label=`${String(p.data()?.['name']??'')} · ${data.size}`;
+  }
+  const ids=Object.keys(demand),snaps=await Promise.all(ids.map(id=>tx.get(db.collection('ingredients').doc(id))));
+  const stock:Record<string,{stock:number;unitCost:number}>={};
+  snaps.forEach((s,k)=>{const id=ids[k];if(!id)return;if(!s.exists)throw new Error('Insumo não encontrado');stock[id]={stock:Number(s.data()?.['stock']??0),unitCost:Number(s.data()?.['unitCost']??0)};});
+  if(data.kind==='ingrediente'){label=String(snaps[0]?.data()?.['name']??'');unit=String(snaps[0]?.data()?.['unit']??'un');}
+  const impact=wasteImpact(demand,stock);
+  // Demonstrações não baixam estoque (mesma regra dos pedidos).
+  if(!demo)snaps.forEach((s,k)=>{const id=ids[k];const next=id?impact.next[id]:undefined;if(next!==undefined)tx.update(s.ref,{stock:next});});
+  tx.create(log,{kind:data.kind,...(data.kind==='pizza'?{product_id:data.productId,size:data.size}:{ingredient_id:data.ingredientId}),label,unit,quantity:data.quantity,reason:data.reason,notes:data.notes,cost:impact.cost,demand,shortfall:impact.shortfall,is_demo:demo,created_at:new Date().toISOString(),user_id:context.userId});
+  return {demo};
  });
 });
