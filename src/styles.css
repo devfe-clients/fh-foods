@@ -184,3 +184,18 @@ body {font-family:'DM Sans',sans-serif; letter-spacing:0; margin:0;} h1,h2,h3,p{
 .club-plan-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:24px}.club-plan{border:1px solid var(--border);border-radius:16px;padding:24px;min-width:0}.club-plan h2{font-size:28px}.review-entry{border-bottom:1px solid var(--border);padding:20px 0}.review-warning{border-left:3px solid var(--destructive);padding-left:18px}.review-rating{margin:20px 0}.review-rating legend{font-size:14px;margin-bottom:8px}.plan-products{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}.thermal-print-frame{position:fixed;width:1px;height:1px;left:-10000px;top:0;border:0}.admin-section input[type=checkbox]{accent-color:var(--primary)}
 
 .brand-logo{width:40px;height:40px;object-fit:contain}.wordmark>span{overflow-wrap:anywhere}.cinema h1{overflow-wrap:anywhere;max-width:700px}.bill-dialog{width:calc(100% - 24px);max-width:650px;max-height:92svh;overflow-y:auto;border-radius:16px;z-index:100}.bill-orders{max-height:32svh;overflow-y:auto}.bill-dialog .summary-row{flex-wrap:wrap}.bill-dialog .field{margin-top:0}
+
+/* ───── Efeito cinema do hero ───── */
+.cine-bar{position:absolute;left:0;right:0;height:50.5%;background:var(--scrim);z-index:30;pointer-events:none}
+.cine-bar-top{top:0;transform:translateY(-100%);animation:cine-bar-top 1.2s cubic-bezier(.7,0,.2,1) .15s both}
+.cine-bar-bottom{bottom:0;transform:translateY(100%);animation:cine-bar-bottom 1.2s cubic-bezier(.7,0,.2,1) .15s both}
+.cine-glow{position:absolute;inset:-25% -10%;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,color-mix(in oklch,var(--primary) 22%,transparent),transparent);animation:cine-glow 5s ease-in-out infinite alternate}
+.cine-shine{background-image:linear-gradient(100deg,var(--primary) 42%,color-mix(in oklch,var(--primary) 35%,white) 50%,var(--primary) 58%);background-size:250% 100%;background-position:120% 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:cine-in 1.2s cubic-bezier(.2,.7,.2,1) 1s both,cine-shine 6s ease-in-out 2.4s infinite}
+.cine-sub{animation:cine-up .9s ease-out 1.6s both}
+.cine-sub-late{animation:cine-up .9s ease-out 1.9s both}
+@keyframes cine-bar-top{from{transform:translateY(0)}to{transform:translateY(-100%)}}
+@keyframes cine-bar-bottom{from{transform:translateY(0)}to{transform:translateY(100%)}}
+@keyframes cine-glow{from{opacity:.5}to{opacity:1}}
+@keyframes cine-in{from{opacity:0;filter:blur(12px);transform:scale(1.08)}to{opacity:1;filter:blur(0);transform:scale(1)}}
+@keyframes cine-shine{0%,55%{background-position:120% 0}100%{background-position:-20% 0}}
+@keyframes cine-up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
