@@ -37,7 +37,7 @@ export const Route = createFileRoute('/')({
 /**
  *cardápio demo
  */
-const CARDAPIO_TO = '/' as const;
+const CARDAPIO_TO = '/cardapio' as const;
 
 /*mockup de celular
  */
@@ -650,7 +650,7 @@ function ApresentacaoPage() {
             <Button variant="ghost" asChild className="hidden rounded-[26px] text-xs lg:inline-flex">
               <Link to="/auth">Acesso da Equipe</Link>
             </Button>
-            <Button asChild size="sm" className="rounded-[26px] px-4 text-xs">
+            <Button asChild size="sm" className="h-8 rounded-[26px] px-3 text-[11px]">
               <Link to={CARDAPIO_TO}>
                 <span className="sm:hidden">Cardápio Demo</span>
                 <span className="hidden sm:inline">Abrir Cardápio Demo</span>

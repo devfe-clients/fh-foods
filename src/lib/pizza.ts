@@ -27,6 +27,24 @@ export function earnedPoints(total:number,perReal:number){return Math.max(0,Math
 export function redeemable(points:number,rewardPoints:number,enabled:boolean){return enabled&&rewardPoints>0&&points>=rewardPoints;}
 
 export const FAVORITE_KEY='fhtech:favorite';
+export const INITIAL_DEMO_CREDIT=500;
+/** Débito apenas da carteira local de demonstração; nunca representa pagamento ou pedido real. */
+export function demoDebit(balance:number,total:number){
+  if(!Number.isFinite(balance)||!Number.isFinite(total)||total<0||total>balance)throw new Error('Saldo de demonstração insuficiente');
+  return Math.round((balance-total)*100)/100;
+}
+export function cashShiftTotals(openingFloat:number,cashSales:number,withdrawals:number[],countedCash:number|null=null){
+  const taken=withdrawals.reduce((n,value)=>n+value,0),expected=Math.round((openingFloat+cashSales-taken)*100)/100;
+  return {withdrawals:Math.round(taken*100)/100,expected,counted:countedCash,difference:countedCash===null?null:Math.round((countedCash-expected)*100)/100};
+}
+export type MarketplaceRoiInput={ifoodOrders:number;food99Orders:number;ticket:number;ifoodRate:number;food99Rate:number;migrationRate:number;monthlyCost:number};
+/** Estimativa gerencial editável; não presume as taxas contratuais de nenhum marketplace. */
+export function marketplaceRoi(i:MarketplaceRoiInput){
+  const positive=(n:number)=>Number.isFinite(n)?Math.max(0,n):0,rate=(n:number)=>Math.min(100,positive(n)),r2=(n:number)=>Math.round(n*100)/100;
+  const ifoodCost=positive(i.ifoodOrders)*positive(i.ticket)*rate(i.ifoodRate)/100,food99Cost=positive(i.food99Orders)*positive(i.ticket)*rate(i.food99Rate)/100;
+  const currentCost=ifoodCost+food99Cost,grossSaving=currentCost*rate(i.migrationRate)/100,netSaving=grossSaving-positive(i.monthlyCost);
+  return {ifoodCost:r2(ifoodCost),food99Cost:r2(food99Cost),currentCost:r2(currentCost),grossSaving:r2(grossSaving),netSaving:r2(netSaving),annualSaving:r2(netSaving*12),migratedOrders:Math.round((positive(i.ifoodOrders)+positive(i.food99Orders))*rate(i.migrationRate)/100)};
+}
 
 export const serviceReviewSchema=z.object({orderId:z.string().min(1),token:z.string().min(1),courtesy:z.number().int().min(1).max(5),speed:z.number().int().min(1).max(5),experience:z.number().int().min(1).max(5),message:z.string().trim().max(1000)});
 export const settlementSchema=z.object({id:z.string().min(1),sessionId:z.string().min(1),subtotal:z.number().min(0),servicePercentage:z.number().min(0).max(100),people:z.number().int().min(1).max(30)});

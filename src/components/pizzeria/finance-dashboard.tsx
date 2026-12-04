@@ -7,7 +7,7 @@ import {useServerFn} from '@tanstack/react-start';
 import {getFinanceData} from '@/lib/commerce.functions';
 import {withAuth} from '@/lib/with-auth';
 
-const VIEWS=['Resumo','DRE','Sazonalidade','Produtos (ABC)','Despesas','O que melhorar','Taxas e repasses','Ponto de equilíbrio','Engenharia de cardápio','Diagnóstico de cardápio','Reforma tributária'] as const;
+const VIEWS=['Resumo','DRE','Sazonalidade','Produtos (ABC)','Despesas','O que melhorar','Taxas e repasses','Ponto de equilíbrio','Engenharia de cardápio','Diagnóstico de cardápio','Reforma tributária','Economia de marketplaces'] as const;
 
 function Bars({rows}:{rows:{label:string;value:number}[]}){const max=Math.max(1,...rows.map(r=>r.value));return <div className="space-y-2">{rows.map(r=><div key={r.label} className="text-sm"><div className="flex justify-between"><span>{r.label}</span><span className="text-muted-foreground">{money(r.value)}</span></div><div className="h-2 rounded-full bg-secondary overflow-hidden"><div className="h-full bg-primary rounded-full" style={{width:`${r.value/max*100}%`}}/></div></div>)}</div>;}
 function Kpis({items}:{items:[string,string][]}){return <div className="admin-kpis">{items.map(([l,v])=><article className="kpi" key={l}><span>{l}</span><strong>{v}</strong></article>)}</div>;}

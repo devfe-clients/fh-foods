@@ -11,6 +11,7 @@ import {toast} from 'sonner';
 import {exportAccountant,exportCsv} from '@/lib/accountant-export';
 import {MenuDiagnosis} from '@/components/pizzeria/menu-diagnosis';
 import {TaxReformSimulator} from '@/components/pizzeria/tax-reform-simulator';
+import {MarketplaceRoi} from '@/components/pizzeria/roi-simulator';
 export function FinanceTools({period,includeDemo,view}:{period:string;includeDemo:boolean;view:string}){
  const fetch=useServerFn(getFinanceData);const {data,error,isPending}=useQuery({queryKey:['finance',period,includeDemo],queryFn:()=>withAuth(headers=>fetch({data:{period,includeDemo},headers}))});const [busy,setBusy]=useState(false);
  if(error)return <p role="alert" className="text-destructive">{error.message}</p>;if(isPending||!data)return <p className="empty-state">Carregando fechamento…</p>;
@@ -20,6 +21,7 @@ export function FinanceTools({period,includeDemo,view}:{period:string;includeDem
  {view==='Ponto de equilíbrio'&&<section className="admin-section"><h2>Ponto de equilíbrio</h2><div className="admin-kpis">{[['Custos fixos mensais',money(data.config.fixedCosts)],['Margem de contribuição',`${(equilibrium.contribution*100).toFixed(1)}%`],['Receita necessária',equilibrium.target===null?'Sem margem positiva':money(equilibrium.target)],['Pedidos estimados',equilibrium.orders===null?'—':String(equilibrium.orders)]].map(([l,v])=><article className="kpi" key={l}><span>{l}</span><strong>{v}</strong></article>)}</div>{equilibrium.target!==null&&<progress className="w-full h-3" value={Math.min(r.net,equilibrium.target)} max={Math.max(1,equilibrium.target)}/>}<p className="text-sm text-muted-foreground mt-4">Estimativa baseada no CMV e nas taxas registradas do mês. Custos fixos não são somados novamente à DRE.</p><ConfigForm key={JSON.stringify(data.config)} config={data.config}/></section>}
 {view==='Diagnóstico de cardápio'&&<MenuDiagnosis data={data} period={period}/>}
  {view==='Reforma tributária'&&<TaxReformSimulator key={period} data={data} period={period}/>}
+ {view==='Economia de marketplaces'&&<MarketplaceRoi/>}
  {view==='Engenharia de cardápio'&&<section className="admin-section"><h2>Popularidade × contribuição</h2><div className="table-scroll"><table className="admin-table"><thead><tr><th>Produto</th><th>Vendas</th><th>Margem / unidade</th><th>Grupo</th><th>Ação</th></tr></thead><tbody>{menuEngineering(r.abc).map(p=><tr key={p.name}><td>{p.name}</td><td>{p.qty}</td><td>{money(p.qty?p.margin/p.qty:0)}</td><td>{p.group}</td><td>{p.group==='Estrela'?'Manter em destaque':p.group==='Cavalo de batalha'?'Revisar custo ou preço':p.group==='Quebra-cabeça'?'Dar mais visibilidade':'Rever composição e demanda'}</td></tr>)}</tbody></table></div>{!r.abc.length&&<p className="empty-state">Sem vendas para classificar.</p>}<p className="text-xs text-muted-foreground mt-4">Classificação relativa à média dos produtos vendidos; contribuição antes de descontos e taxas.</p></section>}
  </>;
 }

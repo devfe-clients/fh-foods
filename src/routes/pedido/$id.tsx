@@ -14,7 +14,7 @@ type CatalogSettings={whatsapp_number:string};
 type CatalogData={settings:CatalogSettings};
 function Track(){const {id}=Route.useParams();const {avaliacao}=Route.useSearch();const token=avaliacao??'';const {data,isPending,error}=useQuery<TrackData>({queryKey:['track',id],queryFn:()=>trackOrder({data:{id}}) as unknown as Promise<TrackData>,refetchInterval:5000});const {data:catalog}=useQuery<CatalogData>({queryKey:['catalog'],queryFn:()=>getCatalog() as unknown as Promise<CatalogData>});
 if(isPending)return <><Header/><main className="page-body">Buscando seu pedido…</main></>;
-if(error||!data)return <><Header/><main className="page-body"><h1 className="page-title">Pedido não encontrado.</h1><Button asChild className="mt-6"><Link to="/">Voltar ao cardápio</Link></Button></main><Footer/></>;
+if(error||!data)return <><Header/><main className="page-body"><h1 className="page-title">Pedido não encontrado.</h1><Button asChild className="mt-6"><Link to="/cardapio">Voltar ao cardápio</Link></Button></main><Footer/></>;
 const delivery=data.delivery_method==='entrega';const steps=[{k:'recebido',icon:Receipt},{k:'preparando',icon:ChefHat},delivery?{k:'em rota',icon:Bike}:{k:'pronto',icon:Home},{k:'entregue',icon:Check}];const st=data.status==='concluído'?'entregue':data.status;const current=steps.findIndex(s=>s.k===st);
 if(st==='entregue'||st==='cancelado'){try{const raw=localStorage.getItem('fh_active_order');if(raw&&JSON.parse(raw).id===id)localStorage.removeItem('fh_active_order');}catch{}}
 const shareUrl=`${typeof window!=='undefined'?window.location.origin:''}/pedido/${id}`;const shareText=`Olá! Acompanhe comigo meu pedido #${data.number} na FH Foods: ${shareUrl}`;const contactText=`Olá, FH Foods! Tenho uma dúvida sobre o meu pedido #${data.number}.`;

@@ -29,5 +29,11 @@ export type CommerceExpense = { id: string; description: string; category: strin
 export type Settlement = { id: string; driver_name: string; date: string; count: number; payout: number; collected: number; balance: number };
 export type WasteRecord = { id: string; kind: 'ingrediente' | 'pizza'; label: string; quantity: number; unit: string; reason: string; cost: number; created_at: string; is_demo: boolean };
 export type KitchenStock = { critical: { id: string; name: string; unit: string; stock: number; minimum: number }[]; ingredients: { id: string; name: string; unit: string }[]; products: { id: string; name: string }[] };
-export type FinanceData = { orders: CommerceOrder[]; expenses: CommerceExpense[]; products: { id: string; name: string; price: number; cost: number; category: string; active: boolean }[]; config: FinanceConfig; name: string; waste: WasteRecord[] };export type OperationsData = { ingredients: Ingredient[]; recipes: Recipe[]; drivers: Driver[]; orders: CommerceOrder[]; settlements: Settlement[] };
+export type FinanceData = { orders: CommerceOrder[]; expenses: CommerceExpense[]; products: { id: string; name: string; price: number; cost: number; category: string; active: boolean }[]; config: FinanceConfig; name: string; waste: WasteRecord[] };
+export type CashWithdrawal={id:string;amount:number;reason:string;created_at:string};
+export type CashShift={id:string;opened_at:string;opened_by:string;opening_float:number;withdrawals:CashWithdrawal[];closed_at:string|null;cash_sales:number|null;expected_cash:number|null;counted_cash:number|null;difference:number|null};
+export const cashOpenSchema=z.object({openingFloat:amount,requestId:z.string().uuid()});
+export const cashWithdrawalSchema=z.object({amount:z.number().finite().positive().max(1000000),reason:z.string().trim().min(3).max(200),requestId:z.string().uuid()});
+export const cashCloseSchema=z.object({countedCash:amount,requestId:z.string().uuid()});
+export type OperationsData = { ingredients: Ingredient[]; recipes: Recipe[]; drivers: Driver[]; orders: CommerceOrder[]; settlements: Settlement[]; cashShift:CashShift|null; cashHistory:CashShift[] };
 export const reportPeriodSchema = z.object({ period: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/), includeDemo: z.boolean().default(false) });
