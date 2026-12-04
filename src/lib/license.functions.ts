@@ -29,7 +29,7 @@ export const getBilling = createServerFn({ method: 'GET' }).middleware([requireF
 });
 
 export const configureLicense = createServerFn({ method: 'POST' }).middleware([requireFirebaseAuth])
-  .inputValidator(input => z.object({ mode: z.enum(['demonstration', 'active', 'suspended']), dueAt: z.string().datetime().nullable(), price: z.number().positive().max(100000), reason: z.string().trim().min(5).max(500) }).refine(v => v.mode !== 'active' || !!v.dueAt, 'Informe o vencimento').parse(input))
+  .validator(input => z.object({ mode: z.enum(['demonstration', 'active', 'suspended']), dueAt: z.string().datetime().nullable(), price: z.number().positive().max(100000), reason: z.string().trim().min(5).max(500) }).refine(v => v.mode !== 'active' || !!v.dueAt, 'Informe o vencimento').parse(input))
   .handler(async ({ data, context }) => {
     if (!context.isAdmin) throw new Error('A licença só pode ser alterada por um operador FH Foods autorizado');
     const { getDb } = await import('@/lib/firebase-admin');

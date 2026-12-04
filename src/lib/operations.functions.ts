@@ -50,7 +50,7 @@ export const getOperationsAdmin = createServerFn({ method: 'GET' }).middleware([
   };
 });
 export const saveOperations = createServerFn({ method: 'POST' }).middleware([requireFirebaseAuth, licensedOperation])
-  .inputValidator(input => z.object({ scheduling_enabled: z.boolean(), delivery_zones_enabled: z.boolean(), free_delivery_minimum: z.number().min(0).max(100000), demand_mode: z.enum(['auto', 'normal', 'busy', 'overload']), club_enabled: z.boolean(), auto_print_enabled: z.boolean(), paper_width: z.union([z.literal(58), z.literal(80)]) }).parse(input))
+  .validator(input => z.object({ scheduling_enabled: z.boolean(), delivery_zones_enabled: z.boolean(), free_delivery_minimum: z.number().min(0).max(100000), demand_mode: z.enum(['auto', 'normal', 'busy', 'overload']), club_enabled: z.boolean(), auto_print_enabled: z.boolean(), paper_width: z.union([z.literal(58), z.literal(80)]) }).parse(input))
   .handler(async ({ data, context }) => {
     director(context);
     const { getDb } = await import('@/lib/firebase-admin');
@@ -60,7 +60,7 @@ export const saveOperations = createServerFn({ method: 'POST' }).middleware([req
   });
 
 export const saveZone = createServerFn({ method: 'POST' }).middleware([requireFirebaseAuth, licensedOperation])
-  .inputValidator(input => z.object({ id: z.string().optional(), name: z.string().trim().min(2).max(80), fee: z.number().min(0).max(1000), active: z.boolean() }).parse(input))
+  .validator(input => z.object({ id: z.string().optional(), name: z.string().trim().min(2).max(80), fee: z.number().min(0).max(1000), active: z.boolean() }).parse(input))
   .handler(async ({ data, context }) => {
     director(context);
     const { getDb } = await import('@/lib/firebase-admin');
@@ -74,25 +74,25 @@ export const saveZone = createServerFn({ method: 'POST' }).middleware([requireFi
     return true;
   });
 export const savePlan = createServerFn({ method: 'POST' }).middleware([requireFirebaseAuth, licensedOperation])
-  .inputValidator(input => z.object({ id: z.string().optional(), name: z.string(), monthly_price: z.number(), pizza_quota: z.number(), eligible_product_ids: z.array(z.string()), free_delivery: z.boolean(), priority: z.boolean(), active: z.boolean() }).parse(input))
+  .validator(input => z.object({ id: z.string().optional(), name: z.string(), monthly_price: z.number(), pizza_quota: z.number(), eligible_product_ids: z.array(z.string()), free_delivery: z.boolean(), priority: z.boolean(), active: z.boolean() }).parse(input))
   .handler(async () => { throw new Error('Clube não disponível nesta versão de demonstração'); });
 
 export const saveContract = createServerFn({ method: 'POST' }).middleware([requireFirebaseAuth, licensedOperation])
-  .inputValidator(input => z.object({ billing_mode: z.enum(['per_subscriber', 'monthly']), percentage: z.number(), monthly_fee: z.number(), agreed: z.boolean() }).parse(input))
+  .validator(input => z.object({ billing_mode: z.enum(['per_subscriber', 'monthly']), percentage: z.number(), monthly_fee: z.number(), agreed: z.boolean() }).parse(input))
   .handler(async () => { throw new Error('Contrato não disponível nesta versão de demonstração'); });
 
 export const cancelMember = createServerFn({ method: 'POST' }).middleware([requireFirebaseAuth, licensedOperation])
-  .inputValidator(input => z.object({ id: z.string() }).parse(input))
+  .validator(input => z.object({ id: z.string() }).parse(input))
   .handler(async () => { throw new Error('Clube não disponível nesta versão de demonstração'); });
 
 export const myClub = createServerFn({ method: 'GET' }).middleware([requireFirebaseAuth, licensedOperation])
   .handler(async () => null);
 
 export const enrollDemoClub = createServerFn({ method: 'POST' }).middleware([requireFirebaseAuth, licensedOperation])
-  .inputValidator(input => z.object({ planId: z.string(), phone: z.string() }).parse(input))
+  .validator(input => z.object({ planId: z.string(), phone: z.string() }).parse(input))
   .handler(async () => { throw new Error('Clube não disponível nesta versão de demonstração'); });
 export const reviewOrder = createServerFn({ method: 'POST' }).middleware([licensedOperation])
-  .inputValidator(input => z.object({ orderId: z.string(), token: z.string(), dough: z.number().int().min(1).max(5), temperature: z.number().int().min(1).max(5), flavor: z.number().int().min(1).max(5), message: z.string().trim().max(1000) }).parse(input))
+  .validator(input => z.object({ orderId: z.string(), token: z.string(), dough: z.number().int().min(1).max(5), temperature: z.number().int().min(1).max(5), flavor: z.number().int().min(1).max(5), message: z.string().trim().max(1000) }).parse(input))
   .handler(async ({ data }) => {
     const { getDb } = await import('@/lib/firebase-admin');
     const db = getDb();
@@ -107,7 +107,7 @@ export const reviewOrder = createServerFn({ method: 'POST' }).middleware([licens
   });
 
 export const reviewState = createServerFn({ method: 'GET' }).middleware([licensedOperation])
-  .inputValidator(input => z.object({ orderId: z.string(), token: z.string() }).parse(input))
+  .validator(input => z.object({ orderId: z.string(), token: z.string() }).parse(input))
   .handler(async ({ data }) => {
     const { getDb } = await import('@/lib/firebase-admin');
     const db = getDb();
@@ -120,19 +120,19 @@ export const reviewState = createServerFn({ method: 'GET' }).middleware([license
   });
 
 export const claimPrint = createServerFn({ method: 'POST' }).middleware([requireFirebaseAuth, licensedOperation])
-  .inputValidator(input => z.object({ device: z.string() }).parse(input))
+  .validator(input => z.object({ device: z.string() }).parse(input))
   .handler(async () => null);
 
 export const finishPrint = createServerFn({ method: 'POST' }).middleware([requireFirebaseAuth, licensedOperation])
-  .inputValidator(input => z.object({ job: z.string(), device: z.string(), success: z.boolean() }).parse(input))
+  .validator(input => z.object({ job: z.string(), device: z.string(), success: z.boolean() }).parse(input))
   .handler(async () => true);
 
 export const requeuePrint = createServerFn({ method: 'POST' }).middleware([requireFirebaseAuth, licensedOperation])
-  .inputValidator(input => z.object({ job: z.string() }).parse(input))
+  .validator(input => z.object({ job: z.string() }).parse(input))
   .handler(async () => true);
 
 export const reviewService = createServerFn({ method: 'POST' }).middleware([licensedOperation])
-  .inputValidator(input => serviceReviewSchema.parse(input))
+  .validator(input => serviceReviewSchema.parse(input))
   .handler(async ({ data }) => {
     const { getDb } = await import('@/lib/firebase-admin');
     const db = getDb();
@@ -149,7 +149,7 @@ export const reviewService = createServerFn({ method: 'POST' }).middleware([lice
   });
 
 export const serviceReviewState = createServerFn({ method: 'GET' }).middleware([licensedOperation])
-  .inputValidator(input => z.object({ orderId: z.string(), token: z.string() }).parse(input))
+  .validator(input => z.object({ orderId: z.string(), token: z.string() }).parse(input))
   .handler(async ({ data }) => {
     const { getDb } = await import('@/lib/firebase-admin');
     const db = getDb();

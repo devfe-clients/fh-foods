@@ -3,7 +3,7 @@ import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { checkoutSchema, itemSchema, itemPrice, withinHours, earnedPoints, redeemable, scheduleValid, deliveryFee, clubCreditValue } from './pizza';
 export const getCatalog = createServerFn({ method: 'GET' }).middleware([licensedOperation]).handler(async () => { const {loadCatalog}=await import('./catalog.server'); return loadCatalog(); });
-export const placeOrder=createServerFn({method:'POST'}).middleware([licensedOperation]).inputValidator(input=>checkoutSchema.parse(input)).handler(async({data})=>{
+export const placeOrder=createServerFn({method:'POST'}).middleware([licensedOperation]).validator(input=>checkoutSchema.parse(input)).handler(async({data})=>{
  const {loadCatalog,priceLines}=await import('./catalog.server');
  const catalog = await loadCatalog(), st = catalog.settings as Record<string, any>;
  const now=new Date();const time=new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit',hour12:false}).format(now);
@@ -90,7 +90,7 @@ export const placeOrder=createServerFn({method:'POST'}).middleware([licensedOper
   };
 });
 export const trackOrder = createServerFn({ method: 'GET' }).middleware([licensedOperation])
-  .inputValidator(input => z.object({ id: z.string().min(1) }).parse(input))
+  .validator(input => z.object({ id: z.string().min(1) }).parse(input))
   .handler(async ({ data }) => {
     const { getDb } = await import('@/lib/firebase-admin');
     const db = getDb();
@@ -100,7 +100,7 @@ export const trackOrder = createServerFn({ method: 'GET' }).middleware([licensed
     return order;
   });
 export const getLoyalty = createServerFn({ method: 'POST' }).middleware([licensedOperation])
-  .inputValidator(input => z.object({ phone: z.string().regex(/^\d{10,11}$/) }).parse(input))
+  .validator(input => z.object({ phone: z.string().regex(/^\d{10,11}$/) }).parse(input))
   .handler(async ({ data }) => {
     const { getDb } = await import('@/lib/firebase-admin');
     const db = getDb();
@@ -112,7 +112,7 @@ export const getLoyalty = createServerFn({ method: 'POST' }).middleware([license
   });
 /** Guarda carrinhos que chegaram ao checkout para a equipe recuperar quem desistiu. */
 export const saveCheckoutDraft = createServerFn({ method: 'POST' }).middleware([licensedOperation])
-  .inputValidator(input => z.object({ name: z.string().trim().max(100), phone: z.string().regex(/^\d{10,11}$/), items: z.array(itemSchema).min(1).max(30) }).parse(input))
+  .validator(input => z.object({ name: z.string().trim().max(100), phone: z.string().regex(/^\d{10,11}$/), items: z.array(itemSchema).min(1).max(30) }).parse(input))
   .handler(async ({ data }) => {
     const {loadCatalog,priceLines}=await import('./catalog.server');
     const catalog = await loadCatalog();
@@ -131,7 +131,7 @@ export const saveCheckoutDraft = createServerFn({ method: 'POST' }).middleware([
     return true;
   });
 export const createSharedCart = createServerFn({ method: 'POST' }).middleware([licensedOperation])
-  .inputValidator(input => z.object({ items: z.array(itemSchema).min(1).max(30) }).parse(input))
+  .validator(input => z.object({ items: z.array(itemSchema).min(1).max(30) }).parse(input))
   .handler(async ({ data }) => {
     const {loadCatalog,priceLines}=await import('./catalog.server');
     const catalog = await loadCatalog();
@@ -143,7 +143,7 @@ export const createSharedCart = createServerFn({ method: 'POST' }).middleware([l
     return ref.id;
   });
 export const getSharedCart = createServerFn({ method: 'GET' }).middleware([licensedOperation])
-  .inputValidator(input => z.object({ id: z.string() }).parse(input))
+  .validator(input => z.object({ id: z.string() }).parse(input))
   .handler(async ({ data }) => {
     const {loadCatalog,priceLines}=await import('./catalog.server');
     const catalog = await loadCatalog();
@@ -164,7 +164,7 @@ export const getSharedCart = createServerFn({ method: 'GET' }).middleware([licen
     } catch { return null; }
   });
 export const getTable = createServerFn({ method: 'GET' }).middleware([licensedOperation])
-  .inputValidator(input => z.object({ id: z.string().min(1) }).parse(input))
+  .validator(input => z.object({ id: z.string().min(1) }).parse(input))
   .handler(async ({ data }) => {
     const {loadCatalog,priceLines}=await import('./catalog.server');
     const catalog = await loadCatalog();
@@ -206,7 +206,7 @@ export const getTable = createServerFn({ method: 'GET' }).middleware([licensedOp
     };
   });
 export const callWaiter = createServerFn({ method: 'POST' }).middleware([licensedOperation])
-  .inputValidator(input => z.object({ tableId: z.string().min(1), kind: z.enum(['garcom', 'conta']) }).parse(input))
+  .validator(input => z.object({ tableId: z.string().min(1), kind: z.enum(['garcom', 'conta']) }).parse(input))
   .handler(async ({ data }) => {
     const {loadCatalog,priceLines}=await import('./catalog.server');
     const catalog = await loadCatalog();

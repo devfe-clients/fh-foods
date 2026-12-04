@@ -8,6 +8,9 @@ export default defineConfig({
     preset: process.env['VERCEL'] ? 'vercel' : 'cloudflare-module',
   },
   vite: {
+    resolve: {
+      tsconfigPaths: true,
+    },
     define: {
       __dirname: '"/"',
     },

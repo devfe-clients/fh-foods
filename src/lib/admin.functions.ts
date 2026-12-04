@@ -60,7 +60,7 @@ export const listTeam = createServerFn({ method: 'GET' }).middleware([requireFir
 });
 
 export const setTeamRole = createServerFn({ method: 'POST' }).middleware([requireFirebaseAuth, licensedOperation])
-  .inputValidator(input => z.object({ userId: z.string(), role: z.enum(['admin', 'staff', 'nenhum']) }).parse(input))
+  .validator(input => z.object({ userId: z.string(), role: z.enum(['admin', 'staff', 'nenhum']) }).parse(input))
   .handler(async ({ data, context }) => {
     requireDirector(context);
     if (data.userId === context.userId) throw new Error('Você não pode alterar o próprio acesso');
@@ -70,7 +70,7 @@ export const setTeamRole = createServerFn({ method: 'POST' }).middleware([requir
     return true;
   });
 export const saveProduct = createServerFn({ method: 'POST' }).middleware([requireFirebaseAuth, licensedOperation])
-  .inputValidator(input => productSchema.parse(input))
+  .validator(input => productSchema.parse(input))
   .handler(async ({ data, context }) => {
     requireDirector(context);
     const { getDb } = await import('@/lib/firebase-admin');
@@ -85,7 +85,7 @@ export const saveProduct = createServerFn({ method: 'POST' }).middleware([requir
   });
 
 export const deleteProduct = createServerFn({ method: 'POST' }).middleware([requireFirebaseAuth, licensedOperation])
-  .inputValidator(input => z.object({ id: z.string() }).parse(input))
+  .validator(input => z.object({ id: z.string() }).parse(input))
   .handler(async ({ data, context }) => {
     requireDirector(context);
     const { getDb } = await import('@/lib/firebase-admin');
@@ -95,7 +95,7 @@ export const deleteProduct = createServerFn({ method: 'POST' }).middleware([requ
   });
 
 export const saveSettings = createServerFn({ method: 'POST' }).middleware([requireFirebaseAuth, licensedOperation])
-  .inputValidator(input => z.object({ establishment_name: z.string().trim().min(1).max(70), logo_url: z.string().max(1000).refine(v => !v || v.startsWith('https://'), 'Use uma imagem HTTPS'), is_open: z.boolean(), demo_mode: z.boolean(), opens_at: z.string().regex(/^\d{2}:\d{2}$/), closes_at: z.string().regex(/^\d{2}:\d{2}$/), daily_goal: z.number().positive(), monthly_goal: z.number().positive(), loyalty_enabled: z.boolean(), points_per_real: z.number().min(0).max(100), reward_points: z.number().int().min(1), reward_value: z.number().min(0), share_cart_enabled: z.boolean(), dine_in_enabled: z.boolean(), whatsapp_number: z.string().regex(/^\d{0,13}$/) }).parse(input))
+  .validator(input => z.object({ establishment_name: z.string().trim().min(1).max(70), logo_url: z.string().max(1000).refine(v => !v || v.startsWith('https://'), 'Use uma imagem HTTPS'), is_open: z.boolean(), demo_mode: z.boolean(), opens_at: z.string().regex(/^\d{2}:\d{2}$/), closes_at: z.string().regex(/^\d{2}:\d{2}$/), daily_goal: z.number().positive(), monthly_goal: z.number().positive(), loyalty_enabled: z.boolean(), points_per_real: z.number().min(0).max(100), reward_points: z.number().int().min(1), reward_value: z.number().min(0), share_cart_enabled: z.boolean(), dine_in_enabled: z.boolean(), whatsapp_number: z.string().regex(/^\d{0,13}$/) }).parse(input))
   .handler(async ({ data, context }) => {
     requireDirector(context);
     const { getDb } = await import('@/lib/firebase-admin');
@@ -105,7 +105,7 @@ export const saveSettings = createServerFn({ method: 'POST' }).middleware([requi
   });
 
 export const saveCoupon = createServerFn({ method: 'POST' }).middleware([requireFirebaseAuth, licensedOperation])
-  .inputValidator(input => z.object({ id: z.string().optional(), code: z.string().trim().min(2).max(30).transform(s => s.toUpperCase()), percentage: z.number().int().min(1).max(100), minimum: z.number().min(0), active: z.boolean(), expires_on: z.string().nullable() }).parse(input))
+  .validator(input => z.object({ id: z.string().optional(), code: z.string().trim().min(2).max(30).transform(s => s.toUpperCase()), percentage: z.number().int().min(1).max(100), minimum: z.number().min(0), active: z.boolean(), expires_on: z.string().nullable() }).parse(input))
   .handler(async ({ data, context }) => {
     requireDirector(context);
     const { getDb } = await import('@/lib/firebase-admin');
@@ -120,7 +120,7 @@ export const saveCoupon = createServerFn({ method: 'POST' }).middleware([require
   });
 
 export const addExpense = createServerFn({ method: 'POST' }).middleware([requireFirebaseAuth, licensedOperation])
-  .inputValidator(input => z.object({ description: z.string().trim().min(1).max(100), category: z.string().max(50), amount: z.number().positive(), spent_on: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }).parse(input))
+  .validator(input => z.object({ description: z.string().trim().min(1).max(100), category: z.string().max(50), amount: z.number().positive(), spent_on: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }).parse(input))
   .handler(async ({ data, context }) => {
     requireDirector(context);
     const { getDb } = await import('@/lib/firebase-admin');
@@ -130,7 +130,7 @@ export const addExpense = createServerFn({ method: 'POST' }).middleware([require
   });
 
 export const updateOrder = createServerFn({ method: 'POST' }).middleware([requireFirebaseAuth, licensedOperation])
-  .inputValidator(input => z.object({ id: z.string(), status: z.enum(['recebido', 'preparando', 'pronto', 'em rota', 'entregue', 'cancelado']) }).parse(input))
+  .validator(input => z.object({ id: z.string(), status: z.enum(['recebido', 'preparando', 'pronto', 'em rota', 'entregue', 'cancelado']) }).parse(input))
   .handler(async ({ data, context }) => {
     if (!context.isAdmin && !context.isStaff) throw new Error('Acesso exclusivo da equipe');
     const { getDb } = await import('@/lib/firebase-admin');
@@ -150,7 +150,7 @@ export const updateOrder = createServerFn({ method: 'POST' }).middleware([requir
   });
 
 export const signMedia = createServerFn({ method: 'POST' }).middleware([requireFirebaseAuth, licensedOperation])
-  .inputValidator(input => z.object({ path: z.string().max(200) }).parse(input))
+  .validator(input => z.object({ path: z.string().max(200) }).parse(input))
   .handler(async ({ data, context }) => {
     requireDirector(context);
     // Storage do Firebase não está em uso; retorna a URL direta se já for pública
@@ -159,7 +159,7 @@ export const signMedia = createServerFn({ method: 'POST' }).middleware([requireF
   });
 
 export const saveTable = createServerFn({ method: 'POST' }).middleware([requireFirebaseAuth, licensedOperation])
-  .inputValidator(input => z.object({ label: z.string().trim().min(1).max(30) }).parse(input))
+  .validator(input => z.object({ label: z.string().trim().min(1).max(30) }).parse(input))
   .handler(async ({ data, context }) => {
     requireDirector(context);
     const { getDb } = await import('@/lib/firebase-admin');
@@ -169,7 +169,7 @@ export const saveTable = createServerFn({ method: 'POST' }).middleware([requireF
   });
 
 export const deleteTable = createServerFn({ method: 'POST' }).middleware([requireFirebaseAuth, licensedOperation])
-  .inputValidator(input => z.object({ id: z.string() }).parse(input))
+  .validator(input => z.object({ id: z.string() }).parse(input))
   .handler(async ({ data, context }) => {
     requireDirector(context);
     const { getDb } = await import('@/lib/firebase-admin');
@@ -180,7 +180,7 @@ export const deleteTable = createServerFn({ method: 'POST' }).middleware([requir
 
 /** Fecha a comanda: novos pedidos da mesa começam do zero e os chamados abertos são encerrados. */
 export const closeTable = createServerFn({ method: 'POST' }).middleware([requireFirebaseAuth, licensedOperation])
-  .inputValidator(input => settlementSchema.parse(input))
+  .validator(input => settlementSchema.parse(input))
   .handler(async ({ data, context }) => {
     requireDirector(context);
     const { getDb } = await import('@/lib/firebase-admin');
@@ -216,7 +216,7 @@ export const closeTable = createServerFn({ method: 'POST' }).middleware([require
   });
 
 export const getTableBill = createServerFn({ method: 'GET' }).middleware([requireFirebaseAuth, licensedOperation])
-  .inputValidator(input => z.object({ id: z.string() }).parse(input))
+  .validator(input => z.object({ id: z.string() }).parse(input))
   .handler(async ({ data, context }) => {
     if (!context.isAdmin && !context.isStaff) throw new Error('Acesso exclusivo da equipe');
     const { getDb } = await import('@/lib/firebase-admin');
@@ -246,7 +246,7 @@ export const getTableBill = createServerFn({ method: 'GET' }).middleware([requir
   });
 
 export const resolveCall = createServerFn({ method: 'POST' }).middleware([requireFirebaseAuth, licensedOperation])
-  .inputValidator(input => z.object({ id: z.string() }).parse(input))
+  .validator(input => z.object({ id: z.string() }).parse(input))
   .handler(async ({ data, context }) => {
     if (!context.isAdmin && !context.isStaff) throw new Error('Acesso exclusivo da equipe');
     const { getDb } = await import('@/lib/firebase-admin');

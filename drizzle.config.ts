@@ -5,6 +5,6 @@ export default defineConfig({
   schema: "./drizzle/schema.ts",
   out: "./drizzle/migrations",
   dbCredentials: {
-    url: process.env.LOVABLE_DB_MIGRATION_URL ?? "",
+    url: (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.["LOVABLE_DB_MIGRATION_URL"] ?? "",
   },
 });
