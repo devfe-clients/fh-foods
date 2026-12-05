@@ -651,7 +651,7 @@ function ApresentacaoPage() {
               <Link to="/auth">Acesso da Equipe</Link>
             </Button>
             <Button asChild size="sm" className="h-8 rounded-[26px] px-3 text-[11px]">
-              <Link to={CARDAPIO_TO}>
+              <Link to={CARDAPIO_TO} search={{demo:true}}>
                 <span className="sm:hidden">Cardápio Demo</span>
                 <span className="hidden sm:inline">Abrir Cardápio Demo</span>
                 <ArrowRight className="ml-1 h-3.5 w-3.5" />
@@ -686,7 +686,7 @@ function ApresentacaoPage() {
 
             <div className="cine-sub-late flex w-full flex-col items-stretch justify-center gap-3 sm:w-auto sm:flex-row sm:items-center sm:gap-4">
               <Button asChild size="lg" className="h-12 rounded-[26px] px-8 text-sm font-semibold">
-                <Link to={CARDAPIO_TO}>
+                <Link to={CARDAPIO_TO} search={{demo:true}}>
                   Ver Cardápio ao Vivo <ArrowRight className="ml-2 h-4 w-4" />
                 </Link>
               </Button>
@@ -782,7 +782,7 @@ function ApresentacaoPage() {
               size="lg"
               className="h-12 w-full rounded-[26px] px-8 text-sm font-semibold sm:w-auto"
             >
-              <Link to={CARDAPIO_TO}>
+              <Link to={CARDAPIO_TO} search={{demo:true}}>
                 Acessar Cardápio Agora <ArrowRight className="ml-2 h-4 w-4" />
               </Link>
             </Button>

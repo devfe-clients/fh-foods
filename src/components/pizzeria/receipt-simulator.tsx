@@ -20,7 +20,7 @@ export function ReceiptSimulator({products}:{products:Product[]}){
         <label className="field">Observação da cozinha<textarea maxLength={120} value={notes} onChange={e=>setNotes(e.target.value)}/></label>
         <p className="mt-4 text-xs text-muted-foreground">Prévia visual somente nesta tela; não entra na fila de impressão.</p>
       </div>
-      <div className="receipt-stage"><article className="receipt-paper" style={{width:`min(${width}mm, 100%)`,fontSize:width===58?'10px':'12px'}} aria-label={`Prévia de cupom de ${width} milímetros`}>
+      <div className="receipt-stage"><article className={`receipt-paper receipt-${width}`} aria-label={`Prévia de cupom de ${width} milímetros`}>
         <strong>FH FOODS</strong><span>COZINHA · DEMONSTRAÇÃO</span><i/>
         <span>PEDIDO #001</span><span>BALCÃO / RETIRADA</span><i/>
         <p>{quantity} × {product?.name.toUpperCase()??'PRODUTO'}<br/>GRANDE · TRADICIONAL{notes.trim()&&<><br/>OBS: {notes.trim().toUpperCase()}</>}</p><i/>

@@ -140,9 +140,13 @@ export const updateOrder = createServerFn({ method: 'POST' }).middleware([requir
       if(!order)throw new Error('Pedido não encontrado');
       if(order['status']==='cancelado'&&data.status!=='cancelado')throw new Error('Pedido cancelado não pode ser reaberto; crie um novo pedido');
       if(order['driver_settlement_id']&&data.status==='cancelado')throw new Error('Entrega já acertada; solicite ajuste à direção');
+      const cashRef=db.collection('cash_shifts').doc('current');
+      const cashSnap=data.status==='cancelado'&&order['cash_shift_id']?await tx.get(cashRef):null;
+      if(cashSnap&&cashSnap.data()?.['id']!==order['cash_shift_id'])throw new Error('Caixa já fechado; registre um ajuste financeiro com a direção');
       const restore=data.status==='cancelado'&&!order['inventory_reversed']&&!order['is_demo'];
       const stock:Record<string,number>={};
       if(restore)for(const key of Object.keys(order['inventory_consumption']??{})){const i=await tx.get(db.collection('ingredients').doc(key));if(!i.exists)throw new Error('Insumo não encontrado para estorno');stock[key]=Number(i.data()?.['stock']??0);}
+      if(cashSnap)tx.update(cashRef,{revision:Number(cashSnap.data()?.['revision']??0)+1});
       if(restore)for(const [key,q] of Object.entries(order['inventory_consumption']??{}))tx.update(db.collection('ingredients').doc(key),{stock:Math.round(((stock[key]??0)+Number(q))*1000000)/1000000});
       tx.update(ref,{status:data.status,status_updated_at:new Date().toISOString(),...(restore?{inventory_reversed:true}:{}),...(data.status==='cancelado'&&order['payment_status']==='pago'?{payment_status:'estorno_pendente'}:{})});
     });

@@ -29,7 +29,7 @@ export function useDemoWallet(){
     setBalance(value);
     try{localStorage.setItem(STORAGE_KEY,String(value));window.dispatchEvent(new Event(CHANGE_EVENT));}catch{}
   };
-  const debit=(total:number)=>write(demoDebit(balance,total));
+  const debit=(total:number)=>write(demoDebit(storedBalance(),total));
   return {balance,ready,debit,reset:()=>write(INITIAL_DEMO_CREDIT)};
 }
 

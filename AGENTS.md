@@ -9,7 +9,7 @@
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
 
-- Keep ordering state in the root CartProvider and persist submitted demonstration orders in Cloud; carts are session-scoped and checkout totals are recomputed server-side.
+- Keep ordering state in the root CartProvider with isolated tasting and restaurant carts; presentation tasting uses bundled sample catalog and browser-only credit/checkout, while restaurant order totals are recomputed server-side to keep demonstrations away from operational records.
 - Protect management with the authenticated route layout and database admin roles; account registration creates profiles but never grants administrative privileges.
 - Use validated server functions for administration and checkout; public catalog reads use the publishable client and media uploads remain in private Cloud storage.
 - Every price, availability and feature toggle (shared carts, dine-in, loyalty) is re-checked inside server functions; browser values are display-only because the frontend is untrusted.
@@ -32,3 +32,6 @@
 - Driver settlements are idempotent per driver/date and create the expense atomically; fee and driver-rate snapshots preserve historical calculations.
 - PDF and CSV exports are browser-generated from authorized server data; they remain managerial reports rather than tax filings or automatic bank reconciliation.
 - Firestore client rules deny direct document access because this instance uses only validated Firebase Admin server functions; deploy the rules separately before enabling real operation.
+- Initialize Firebase Auth/Analytics on first authentication use, not module import, so public local tasting needs no Firebase credentials or tracking calls.
+- Cash-register helpers live in cash-register.server.ts behind licensed director-only functions; receipts and cancellation touch the current shift atomically, and closure scopes receipts by immutable shift ID to avoid races and misallocated older orders.
+- Receipt and marketplace ROI simulators are browser-only managerial previews with no print-queue, provider or accounting submissions.

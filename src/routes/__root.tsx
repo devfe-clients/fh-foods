@@ -20,6 +20,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import {isPublicDemo} from '@/lib/demo-catalog';
 
 function NotFoundComponent() {
   return (
@@ -83,6 +84,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   beforeLoad: async ({ location }) => {
+    if(isPublicDemo(location.pathname,location.search))return;
     if (['/auth','/reset-password','/assinatura','/manutencao','/termos','/privacidade'].includes(location.pathname) || location.pathname.startsWith('/api/')) return;
     const status = await getLicenseStatus();
     if (status.blocked) throw redirect({ to: location.pathname === '/gestao' || location.pathname === '/cozinha' ? '/assinatura' : '/manutencao' });
@@ -144,9 +146,10 @@ function RootComponent() {
 
 function LicenseWatcher() {
   const fetchStatus = useServerFn(getLicenseStatus), router = useRouter();
-  const { data } = useQuery({ queryKey: ['license-status'], queryFn: () => fetchStatus(), refetchInterval: 30000, retry: false });
+  const { data } = useQuery({ queryKey: ['license-status'], queryFn: () => fetchStatus(), refetchInterval: 30000, retry: false,enabled:!isPublicDemo(router.state.location.pathname,router.state.location.search) });
   useEffect(() => {
     const path = router.state.location.pathname;
+    if(isPublicDemo(path,router.state.location.search))return;
     if (!data?.blocked || ['/auth','/reset-password','/assinatura','/manutencao','/termos','/privacidade'].includes(path)) return;
     router.navigate({ to: path === '/gestao' || path === '/cozinha' ? '/assinatura' : '/manutencao', replace: true });
   }, [data, router]);
