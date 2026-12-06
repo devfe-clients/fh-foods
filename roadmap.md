@@ -1,9 +1,9 @@
 # Pizzaria
-- [ ] Corrigir acesso ao cardápio e reduzir o botão de demonstração
-- [ ] Carteira local de R$ 500 para simulações sem gravações no banco
-- [ ] Simulador visual de cupom térmico em 80 mm e 58 mm
-- [ ] Fechamento de caixa cego por turno com abertura, sangrias e contagem
-- [ ] Calculadora de economia com iFood e 99Food
+- [x] Corrigir acesso ao cardápio e reduzir o botão de demonstração — três links verificados no celular e computador
+- [x] Carteira local de R$ 500 para simulações sem gravações no banco — pedido meio a meio, saldo persistente e reposição verificados; zero chamadas ao banco
+- [x] Simulador visual de cupom térmico em 80 mm e 58 mm — disponível na Frente de caixa; conferência na gestão real aguarda credenciais Firebase
+- [x] Fechamento de caixa cego por turno com abertura, sangrias e contagem — seis testes transacionais aprovados; fluxo autenticado aguarda credenciais Firebase
+- [x] Calculadora de economia com iFood e 99Food — disponível no Financeiro; cálculo testado
 - [x] Exportação para contador em PDF/CSV, taxas, ponto de equilíbrio e engenharia de cardápio — PDF e cálculos testados
 - [x] Frente de caixa com pagamento registrado e preços recalculados no servidor — implementação concluída, fluxo real aguarda Firebase
 - [x] Motoboys: atribuição de entregas e acerto transacional por período — implementação concluída, fluxo real aguarda Firebase
