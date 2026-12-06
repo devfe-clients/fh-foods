@@ -35,3 +35,4 @@
 - Initialize Firebase Auth/Analytics on first authentication use, not module import, so public local tasting needs no Firebase credentials or tracking calls.
 - Cash-register helpers live in cash-register.server.ts behind licensed director-only functions; receipts and cancellation touch the current shift atomically, and closure scopes receipts by immutable shift ID to avoid races and misallocated older orders.
 - Receipt and marketplace ROI simulators are browser-only managerial previews with no print-queue, provider or accounting submissions.
+- Keep the multi-cuisine sample products and slide configuration under src/data; missing public/demo product photos use neutral placeholders, and only demo pizzas receive pizza customizations, so examples never alter the operational catalog.
