@@ -209,3 +209,16 @@ body {font-family:'DM Sans',sans-serif; letter-spacing:0; margin:0;} h1,h2,h3,p{
 .receipt-80{width:80mm;font-size:12px}.receipt-58{width:58mm;font-size:12px}
 .receipt-paper>strong{font-size:18px;text-align:center}.receipt-paper>span{text-align:center}.receipt-paper i{border-top:1px dashed var(--receipt-ink)}
 @media(max-width:600px){.demo-wallet{flex-wrap:wrap;gap:10px}.demo-wallet>div{flex-basis:calc(100% - 36px)}.demo-wallet>button{margin-left:30px}.receipt-stage{min-height:320px}}
+/* Multi-cuisine tasting */
+.product-image-placeholder{width:100%;height:100%;display:grid;place-items:center;background:var(--secondary);color:var(--muted-foreground)}
+.product-image-placeholder svg{width:36px;height:36px;opacity:.5}
+.category-row{min-width:0;align-items:flex-start}.category-tabs{min-width:0;max-width:100%;overflow-x:auto;gap:24px}.category-tabs button{flex-shrink:0}.menu-search{flex-shrink:0}
+.demo-cinema-photo{opacity:0;transition:opacity .8s ease;object-position:65% center}.demo-cinema-photo.is-active{opacity:1}
+.demo-cinema .cinema-content{max-width:800px}.demo-cinema h1{font-size:64px;min-height:144px}.demo-cinema .cinema-content>p{max-width:380px;min-height:56px}
+.cinema-controls{position:absolute;right:6%;bottom:28px;display:flex;align-items:center;gap:8px;z-index:2}.cinema-controls button{width:36px;height:36px;background:var(--background);border-radius:4px}.cinema-count{font-size:11px;color:var(--foreground);margin-right:12px;font-variant-numeric:tabular-nums}
+@media(max-width:900px){.category-row{display:block}.menu-search{padding-top:12px}.demo-cinema h1{font-size:54px}}
+@media(max-width:600px){.demo-cinema{height:calc(78svh - 70px);min-height:470px}.demo-cinema .cinema-content{padding-top:44px}.demo-cinema h1{font-size:42px;min-height:144px;margin:20px 0 12px}.demo-cinema .hero-cta{margin-top:18px}.demo-cinema .cinema-content>p{max-width:280px;font-size:13px}.demo-cinema-photo.is-active{opacity:.8}.cinema-controls{bottom:20px}}
+@media(prefers-reduced-motion:reduce){.demo-cinema-photo{transition:none}}
+
+.cart-line>.cart-product-image{width:80px;height:80px;border-radius:8px}
+@media(max-width:600px){.cart-line>.cart-product-image{width:60px;height:60px}}

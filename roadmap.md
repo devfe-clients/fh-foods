@@ -1,6 +1,6 @@
 # Pizzaria
-- [ ] Acrescentar 80 produtos locais isolados, categorias por nicho e caminhos para fotos em public/demo
-- [ ] Criar banners gastronômicos do cardápio demo, começando pela pizza e alternando a cada 5 segundos
+- [x] Acrescentar 80 produtos locais isolados, categorias por nicho e caminhos para fotos em public/demo — compra de hambúrguer verificada no celular e computador; fotos dos produtos serão fornecidas pelo proprietário
+- [x] Criar banners gastronômicos do cardápio demo, começando pela pizza e alternando a cada 5 segundos — oito imagens, pausa, navegação e alternância verificadas
 - [x] Corrigir acesso ao cardápio e reduzir o botão de demonstração — três links verificados no celular e computador
 - [x] Carteira local de R$ 500 para simulações sem gravações no banco — pedido meio a meio, saldo persistente e reposição verificados; zero chamadas ao banco
 - [x] Simulador visual de cupom térmico em 80 mm e 58 mm — disponível na Frente de caixa; conferência na gestão real aguarda credenciais Firebase
